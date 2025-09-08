@@ -17,7 +17,6 @@ export default function App() {
                 `${config.API_BASE}/q/cost-analysis/${env}/${service}`,
                 {
                     method: "GET",
-                    headers: {"Content-Type": "application/json"},
                 }
             );
             const text = await res.text();
@@ -46,7 +45,6 @@ export default function App() {
                 `${config.API_BASE}/q/log-analysis/${env}/${service}`,
                 {
                     method: "GET",
-                    headers: {"Content-Type": "application/json"},
                 }
             );
 
