@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import config from "./config";
 import "./App.css";
 
 export default function App() {
@@ -17,11 +18,10 @@ export default function App() {
         setActiveTab("Cost Analysis");
         try {
             const res = await fetch(
-                "https://test-artem.free.beeceptor.com/cost_analyses",
+                `${config.API_BASE}/q/cost-analysis/${env}/${service}`,
                 {
-                    method: "POST",
+                    method: "GET",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({service}),
                 }
             );
             const text = await res.text();
@@ -32,7 +32,12 @@ export default function App() {
                 setResult(text);
                 return;
             }
-            setResult(JSON.stringify(data, null, 2));
+            // Place only stdout in the textarea
+            if (data && data.stdout !== undefined) {
+                setResult(data.stdout);
+            } else {
+                setResult("No stdout found in response");
+            }
         } catch (err) {
             setResult("Error: " + err.message);
         }
@@ -42,11 +47,10 @@ export default function App() {
         setActiveTab("Logs Analysis");
         try {
             const res = await fetch(
-                "http://test-artem.free.beeceptor.com/logs_analyses",
+                `${config.API_BASE}/q/log-analysis/${env}/${service}`,
                 {
-                    method: "POST",
+                    method: "GET",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({service}),
                 }
             );
 
@@ -58,7 +62,12 @@ export default function App() {
                 setResult(text);
                 return;
             }
-            setResult(data.result || "No result field found");
+            // Place only stdout in the textarea
+            if (data && data.stdout !== undefined) {
+                setResult(data.stdout);
+            } else {
+                setResult("No stdout found in response");
+            }
         } catch (err) {
             setResult("Error: " + err.message);
         }
