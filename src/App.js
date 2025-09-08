@@ -1,25 +1,123 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import "./App.css";
 
-function App() {
+export default function App() {
+  const [service, setService] = useState("publisher-report-fetcher");
+  const [result, setResult] = useState("");
+  const [activeTab, setActiveTab] = useState("Cost Analysis");
+
+  const services = [
+    "publisher-report-fetcher",
+    "product-downloader",
+    "mcdownload",
+  ];
+
+  const handleCostAnalysis = async () => {
+    setActiveTab("Cost Analysis");
+    try {
+      const res = await fetch(
+        "https://test-artem.free.beeceptor.com/cost_analyses",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ service }),
+        }
+      );
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        setResult(text);
+        return;
+      }
+      setResult(JSON.stringify(data, null, 2));
+    } catch (err) {
+      setResult("Error: " + err.message);
+    }
+  };
+
+  const handleLogsAnalysis = async () => {
+    setActiveTab("Logs Analysis");
+    try {
+      const res = await fetch(
+        "http://test-artem.free.beeceptor.com/logs_analyses",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ service }),
+        }
+      );
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        setResult(text);
+        return;
+      }
+      setResult(data.result || "No result field found");
+    } catch (err) {
+      setResult("Error: " + err.message);
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
+    <div className="container">
+      {/* Service Card */}
+      <div className="card">
+        <h2>⚡ Select Service</h2>
+        <select
+          className="select"
+          value={service}
+          onChange={(e) => setService(e.target.value)}
         >
-          Learn React
-        </a>
-      </header>
+          {services.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <div className="selected-box">Selected: {service}</div>
+      </div>
+
+      {/* Actions Card */}
+      <div className="card">
+        <h2>📈 Actions</h2>
+        <button className="button button-cost" onClick={handleCostAnalysis}>
+          Cost Analysis
+        </button>
+        <button className="button button-logs" onClick={handleLogsAnalysis}>
+          Logs Analysis
+        </button>
+        <p className="endpoint">Endpoint: test-artem.free.beeceptor.com</p>
+      </div>
+
+      {/* Results Card */}
+      <div className="card">
+        <h2>
+          📄 Results
+          <span
+            style={{
+              marginLeft: "10px",
+              fontSize: "13px",
+              fontWeight: "600",
+              background: "#f3f4f6",
+              padding: "4px 10px",
+              borderRadius: "20px",
+              border: "1px solid #ddd",
+            }}
+          >
+            {activeTab}
+          </span>
+        </h2>
+        <textarea className="textarea" readOnly value={result} />
+        <div className="footer">
+          Last updated: {new Date().toLocaleString()}
+        </div>
+      </div>
     </div>
   );
 }
 
-export default App;
