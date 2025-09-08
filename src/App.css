@@ -8,13 +8,13 @@ body {
 
 /* Grid container */
 .container {
-  display: grid;
-  grid-template-columns: 1fr 1fr 2fr; /* Service, Actions, Results */
-  gap: 20px;
-  padding: 20px;
-  max-width: 1200px;   /* prevents overflow */
-  margin: 0 auto;      /* centers the grid */
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 2fr; /* Service | Env | Actions | Results */
+    gap: 20px;
+    width: 100%;
+    max-width: 1400px;
 }
+
 
 .card {
   background: #fff;
@@ -124,4 +124,19 @@ body {
   color: #888;
   text-align: right;
 }
+
+/* 🔹 Environment radio styles */
+.radio-group {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.radio {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 
